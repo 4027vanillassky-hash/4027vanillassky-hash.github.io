@@ -2,7 +2,7 @@
 <html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Маникюр">
-<link rel="apple-touch-icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.jpg">
 
 <title>Запись клиентов</title>
 <style>
@@ -50,6 +50,9 @@ h1{font-size:20px;margin:4px 0 10px;display:flex;justify-content:space-between;a
 </div>
 <script>
 const U=['https:','',['script','google','com'].join('.'),'macros','s','AKfycbx5mazWrIVR7kwvanLN_K32qwvIbglH9OtwVBmx9fyPL6XxcE_TlBaPj7BSrKrRTkjL','exec'].join('/');
+const _fetch=window.fetch.bind(window);
+const getPin=()=>{let k=localStorage.getItem('nails_pin')||'';if(!k){k=(prompt('Введите код доступа:')||'').trim();if(k)localStorage.setItem('nails_pin',k)}return k};
+window.fetch=async(url,opts)=>{const k=getPin();if(String(url).startsWith(U)){if(opts&&opts.method==='POST'){const b=JSON.parse(opts.body||'{}');b.key=k;opts=Object.assign({},opts,{body:JSON.stringify(b)})}else{url+=(String(url).includes('?')?'&':'?')+'key='+encodeURIComponent(k)}}const res=await _fetch(url,opts);try{const cl=await res.clone().json();if(cl&&cl.auth)localStorage.removeItem('nails_pin')}catch(_){}return res};
 const S={v:[],c:[],x:[],m:'up',p:'m',kp:'a',kv:'',kt:'',eo:null,no:null,busy:false},$=i=>document.getElementById(i),E=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x+'';return n};
 const P=d=>{const m=(d+'').match(/(\d{2})\.(\d{2})\.(\d{4})/);return m?{d:m[1],m:m[2],y:m[3],k:+(m[3]+m[2]+m[1])}:null},K=d=>(P(d)||{k:0}).k,D2=d=>{const p=P(d);return p?p.d+'.'+p.m+'.'+p.y.slice(2):(d||'Без даты')},TM=t=>{const m=(t||'').match(/(\d{1,2})[:.;](\d{2})/);return m?+m[1]*60+ +m[2]:9999};
 const addDays=(d,n)=>{const p=P(d);if(!p)return '';const dt=new Date(+p.y,+p.m-1,+p.d+n);return String(dt.getDate()).padStart(2,'0')+'.'+String(dt.getMonth()+1).padStart(2,'0')+'.'+dt.getFullYear()};
@@ -81,6 +84,7 @@ function draw(){const q=$('q').value.trim().toLowerCase(),t=T();let l=S.v.filter
 async function load(){$('v-v').replaceChildren(E('div','m','Загрузка...'));try{const d=await(await fetch(U+'?action=all&t='+Date.now())).json();if(!d.ok)return $('v-v').replaceChildren(E('div','m',d.error||'Ошибка'));S.v=d.visits||[];S.c=d.clients||[];S.x=d.cancels||[];$('dl').replaceChildren(...S.c.map(c=>Object.assign(E('option'),{value:c.text||''})));fP();draw()}catch(e){$('v-v').replaceChildren(E('div','m','Ошибка: '+e.message))}}
 load();
 </script></body></html>
+
 
 
 
