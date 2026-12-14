@@ -30,11 +30,11 @@ h1{font-size:20px;margin:4px 0 10px;display:flex;justify-content:space-between;a
 .tabs{position:fixed;left:0;right:0;bottom:0;display:flex;gap:4px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #e6e1dc}
 .tabs button{flex:1;padding:10px 4px;border:0;border-radius:10px;background:transparent;color:#6f6b66;font-size:13px;font-weight:600}.tabs button.active{background:#f8e8ec;color:#b84a62}
 </style></head><body>
-<h1><span>Журнал записей</span><button type="button" onclick="load()">Обновить</button></h1>
+<h1><span>Журнал записей</span><button id="rb" type="button" onclick="load(1)">Обновить</button></h1>
 <input id="q" class="f" type="search" placeholder="Поиск: имя, дата, гель/акригель, закупка..." oninput="draw()">
 <div id="mb" class="bar">
 <button id="m-up" type="button" class="on" onclick="sM('up')">Ближайшие</button>
-<button id="m-pa" type="button" onclick="sM('pa')">Прошлые</button>
+<button id="m-pa" type="button" class="on" onclick="sM('pa')">Прошлые</button>
 <button id="m-al" type="button" onclick="sM('al')">Все</button>
 </div>
 <div id="v-v"></div><div id="v-c" style="display:none"></div><div id="v-k" style="display:none"></div>
@@ -63,7 +63,7 @@ h1{font-size:20px;margin:4px 0 10px;display:flex;justify-content:space-between;a
 </div>
 <script>
 const U=['https:','',['script','google','com'].join('.'),'macros','s','AKfycbx5mazWrIVR7kwvanLN_K32qwvIbglH9OtwVBmx9fyPL6XxcE_TlBaPj7BSrKrRTkjL','exec'].join('/');
-const _fetch=window.fetch.bind(window);
+const _fetch=window.fetch.bind(window),CKEY='nails_cache_v1';
 const getPin=()=>{let k=localStorage.getItem('nails_pin')||'';if(!k){k=(prompt('Введите код доступа:')||'').trim();if(k)localStorage.setItem('nails_pin',k)}return k};
 window.fetch=async(url,opts)=>{const k=getPin();if(String(url).startsWith(U)){if(opts&&opts.method==='POST'){const b=JSON.parse(opts.body||'{}');b.key=k;opts=Object.assign({},opts,{body:JSON.stringify(b)})}else{url+=(String(url).includes('?')?'&':'?')+'key='+encodeURIComponent(k)}}const res=await _fetch(url,opts);try{const cl=await res.clone().json();if(cl&&cl.auth)localStorage.removeItem('nails_pin')}catch(_){}return res};
 const S={v:[],d:[],c:[],x:[],m:'up',p:'m',cm:0,kp:'a',kv:'',kt:'',eo:null,no:null,busy:false},$=i=>document.getElementById(i),E=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x+'';return n};
@@ -94,13 +94,14 @@ const sP=p=>{S.p=p;['m','y','a'].forEach(k=>$('p-'+k).classList.toggle('on',k===
 function fP(){const s=$('pv');if(S.p==='a'){s.style.display='none';s.replaceChildren();return}s.style.display='';const st=new Set(),w=TS();st.add(S.p==='m'?w.slice(6)+'-'+w.slice(3,5):w.slice(6));S.v.forEach(v=>{if(hasE(v)){const p=P(v.date);if(p)st.add(S.p==='m'?p.y+'-'+p.m:p.y)}});s.replaceChildren(...[...st].sort().reverse().map(x=>Object.assign(E('option','',S.p==='m'?x.slice(5)+'.'+x.slice(0,4):x+' год'),{value:x})))}
 function tb(n){['v','c','k','n','f'].forEach(k=>$('v-'+k).style.display=k===n?'':'none');['v','f','c','n'].forEach(k=>$('t-'+k).classList.toggle('active',k===n||(n==='k'&&k==='c')));$('mb').style.display=n==='v'?'flex':'none';if(n==='n'&&!$('nr').value&&!$('nd').value)$('nd').value=TS();if(n==='f')ensureFormDT()}
 function setAct(v){let box=$('f-act');if(!box){box=E('div','card');box.id='f-act';$('v-f').append(box)}if(!v){box.style.display='none';box.replaceChildren();return}box.style.display='';const mvD=Object.assign(E('input','f'),{placeholder:'Новая дата (20.12.2026)',value:v.date||''}),mvT=Object.assign(E('input','f'),{placeholder:'Новое время (12:30)',value:v.time||''}),mvR=E('div','row');mvR.append(mvD,mvT);const mvPick=makeDT(mvD,mvT,()=>v.row);const mvB=Object.assign(E('button','btn','Перенести запись'),{type:'button',onclick:()=>{const nd=mvD.value.trim(),nt=mvT.value.trim();if(!nd)return alert('Укажите новую дату');const hit=slotBusy(nd,nt,v.row);if(hit)return alert('Это время уже занято: '+(hit.client||'Без имени'));pst(v.row,{date:nd,time:nt,client:v.client||'',service:v.service||'',cash:$('fca').value.trim(),transfer:$('ftr').value.trim(),expense:v.expense||'',note:v.note||'',dur:fmtDur($('fh').value,$('fm').value)||(v.dur||'')},'v',null,'moveVisit')}});const cnR=Object.assign(E('input','f'),{placeholder:'Причина отмены (необязательно)'}),cnB=Object.assign(E('button','f','Удалить запись'),{type:'button',onclick:()=>cnV(v.row,cnR.value)});cnB.style.cssText='background:#b3261e;color:#fff;border:0;font-weight:700;margin-bottom:0';box.replaceChildren(E('strong','','Перенос записи'),mvR,mvPick,mvB,E('div','m','Отмена (сохранится в карточку клиентки и лист «Отмены»)'),cnR,cnB)}
-async function cnV(row,reason){if(S.busy)return;lockBtns(true);try{const d=await(await fetch(U,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'cancelVisit',reqId:rid(),row:+row,reason:String(reason||'').trim()})})).json();if(!d.ok)return alert(d.error||'Ошибка');await load();tb('v')}catch(e){alert('Ошибка: '+e.message)}finally{lockBtns(false)}}
-async function addC(name,pref){const nm=String(name||'').trim();if(!nm)return alert('Введите имя клиентки');if(S.busy)return;lockBtns(true);try{const d=await(await fetch(U,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'addClient',reqId:rid(),name:nm,pref:String(pref||'').trim(),freq:''})})).json();if(!d.ok)return alert(d.error||'Ошибка');await load();tb('c')}catch(e){alert('Ошибка: '+e.message)}finally{lockBtns(false)}}
+function applyData(d){S.v=d.visits||[];S.d=d.dates||[];S.c=d.clients||[];S.x=d.cancels||[];try{localStorage.setItem(CKEY,JSON.stringify({visits:S.v,dates:S.d,clients:S.c,cancels:S.x}))}catch(_){}$('dl').replaceChildren(...S.c.map(c=>Object.assign(E('option'),{value:c.text||''})));fP();draw()}
+async function cnV(row,reason){if(S.busy)return;lockBtns(true);try{const d=await(await fetch(U,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'cancelVisit',reqId:rid(),row:+row,reason:String(reason||'').trim()})})).json();if(!d.ok)return alert(d.error||'Ошибка');applyData(d);tb('v')}catch(e){alert('Ошибка: '+e.message)}finally{lockBtns(false)}}
+async function addC(name,pref){const nm=String(name||'').trim();if(!nm)return alert('Введите имя клиентки');if(S.busy)return;lockBtns(true);try{const d=await(await fetch(U,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'addClient',reqId:rid(),name:nm,pref:String(pref||'').trim(),freq:''})})).json();if(!d.ok)return alert(d.error||'Ошибка');applyData(d);tb('c')}catch(e){alert('Ошибка: '+e.message)}finally{lockBtns(false)}}
 const nwV=d=>{S.eo=null;['r','d','t','c','h','m','ca','tr','s'].forEach(k=>$('f'+k).value='');if(typeof d==='string'&&d)$('fd').value=d;setAct(null);tb('f');scrollTo(0,0)};
 const edV=r=>{const v=S.v.find(x=>x.row===r);if(!v)return;S.eo=v;const dp=parseDur(v.dur);$('fr').value=v.row;$('fd').value=v.date||'';$('ft').value=v.time||'';$('fc').value=v.client||'';$('fh').value=dp.h;$('fm').value=dp.m;$('fca').value=v.cash||'';$('ftr').value=v.transfer||'';$('fs').value=v.service||'';setAct(v);tb('f');scrollTo(0,0)};
 const rsN=()=>{S.no=null;$('nr').value='';$('nd').value=TS();$('ne').value='';$('nn').value='';$('nc').style.display='none';$('ne').focus()};
 const edN=r=>{const v=S.v.find(x=>x.row===r);if(!v)return;S.no=v;$('nr').value=v.row;$('nd').value=v.date||'';$('ne').value=v.expense||'';$('nn').value=v.note||'';$('nc').style.display='';scrollTo(0,0)};
-async function svK(row,pref,freq){if(S.busy)return;lockBtns(true);try{const d=await(await fetch(U,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'saveClientMeta',reqId:rid(),row:+row,name:S.kt,pref,freq})})).json();if(!d.ok)return alert(d.error||'Ошибка');const cl=S.c.find(x=>x.text===S.kt);if(cl){cl.pref=pref;cl.freq=String(freq)}opK(S.kt,1)}catch(e){alert('Ошибка: '+e.message)}finally{lockBtns(false)}}
+async function svK(row,pref,freq){if(S.busy)return;lockBtns(true);try{const d=await(await fetch(U,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'saveClientMeta',reqId:rid(),row:+row,name:S.kt,pref,freq})})).json();if(!d.ok)return alert(d.error||'Ошибка');applyData(d);opK(S.kt,1)}catch(e){alert('Ошибка: '+e.message)}finally{lockBtns(false)}}
 function opK(tx,keep){if(!keep){S.kt=tx;S.kv=''}const cl=S.c.find(x=>x.text===S.kt),k=B(S.kt),all=S.v.filter(v=>!H(v)&&!O(v)&&matchC(k,v.client)).sort((a,b)=>K(b.date)-K(a.date)||TM(b.time)-TM(a.time)),cns=S.x.filter(x=>matchC(k,x.client)).sort((a,b)=>K(b.date)-K(a.date));const st=new Set();all.forEach(v=>{const p=P(v.date);if(p&&S.kp!=='a')st.add(S.kp==='m'?p.y+'-'+p.m:p.y)});const opts=[...st].sort().reverse();if(S.kp!=='a'&&!opts.includes(S.kv))S.kv=opts[0]||'';const h=all.filter(v=>{if(S.kp==='a'||!S.kv)return true;const p=P(v.date);return p&&(S.kp==='m'?p.y+'-'+p.m===S.kv:p.y===S.kv)});let g=0,a=0,tot=0;h.forEach(v=>{tot+=pay(v);G(v.service).forEach(t=>t[0]==='Г'?g++:a++)});const bk=Object.assign(E('button','f','← Назад'),{type:'button',onclick:()=>tb('c')}),bar=E('div','bar');[['m','Месяц'],['y','Год'],['a','Всё время']].forEach(([id,lb])=>bar.append(Object.assign(E('button',S.kp===id?'on':'',lb),{type:'button',onclick:()=>{S.kp=id;S.kv='';opK(S.kt,1)}})));const nodes=[bk,bar];if(S.kp!=='a'&&opts.length){const sl=Object.assign(E('select','f'),{onchange:e=>{S.kv=e.target.value;opK(S.kt,1)}});sl.replaceChildren(...opts.map(x=>Object.assign(E('option','',S.kp==='m'?x.slice(5)+'.'+x.slice(0,4):x+' год'),{value:x,selected:x===S.kv})));nodes.push(sl)}const hd=E('div','card');hd.append(E('strong','',S.kt),E('div','m','Принесла денег: '+Math.round(tot)+' ₽'),E('div','m','Покрытие: '+(g||a?'Гель (Г): '+g+' · Акригель (А): '+a:'нет данных')),E('div','m','Визитов: '+h.length+(cns.length?' · Отмен: '+cns.length:'')));nodes.push(hd);if(cl){const ed=E('div','card'),pf=Object.assign(E('textarea','f'),{rows:2,placeholder:'Предпочтения (форма ногтей, нюансы...)',value:cl.pref||''});let sel=cl.freq?String(cl.freq):'';const lastD=all.length?all[0].date:'',fl=E('div','m'),rn=document.createElement('input');rn.type='range';rn.min='2';rn.max='6';rn.step='1';rn.value=sel||'2';rn.style.cssText='width:100%;margin:8px 0;padding:0;accent-color:#b84a62;touch-action:pan-y;cursor:pointer';const up=()=>{const nx=sel&&lastD?addDays(lastD,+sel*7):'';fl.textContent=sel?'Частота посещений: раз в '+sel+' нед.'+(nx?' · ориентир: '+nx:''):'Частота посещений: не задана (сдвиньте ползунок)'};const onR=()=>{sel=rn.value;up()};rn.addEventListener('input',onR);rn.addEventListener('change',onR);up();const sb=Object.assign(E('button','btn','Сохранить предпочтения'),{type:'button',onclick:()=>svK(cl.row,pf.value,sel)});ed.append(E('strong','','Предпочтения'),pf,fl,rn,sb);nodes.push(ed)}if(cns.length){nodes.push(E('div','dh','Отмены'));cns.forEach(x=>{const cc=E('div','card off');cc.append(E('strong','',[x.date,x.time].filter(Boolean).join(' ')||'Без даты'),E('div','m','Причина: '+(x.reason||'не указана')));nodes.push(cc)})}nodes.push(...(h.length?h.map(v=>{const c=Object.assign(E('div','card'),{onclick:()=>edV(v.row)}),r=E('div','row'),pt=payTag(v);r.append(E('strong','',[v.date,v.time].filter(Boolean).join(' ')));if(v.dur)r.append(E('span','b',v.dur));if(pt)r.append(E('span','',pt));G(v.service).forEach(t=>r.append(E('span','b',t)));c.append(r);if(v.service)c.append(E('div','m',v.service));return c}):[E('div','m','Посещения не найдены')]));$('v-k').replaceChildren(...nodes);tb('k')}
 async function pst(r,it,b,cb,act){
   if(S.busy)return;lockBtns(true);
@@ -109,7 +110,7 @@ async function pst(r,it,b,cb,act){
     const res=await fetch(U,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(pl)});
     const d=await res.json();
     if(!d.ok)return alert(d.error||'Ошибка');
-    if(cb)cb();await load();tb(b);
+    if(cb)cb();applyData(d);tb(b);
   }catch(e){alert('Ошибка сохранения: '+e.message)}finally{lockBtns(false)}
 }
 const svV=()=>{
@@ -156,16 +157,16 @@ function draw(){
   sc.append(E('strong','','Итого расходов: '+Math.round(nr.reduce((s,v)=>s+N(v.expense),0))+' ₽'),E('div','m','Записей: '+nr.length+' · нажмите на карточку для правки'));
   $('nl').replaceChildren(add,sc,...(nr.length?nr.slice(0,150).map(v=>{const c=Object.assign(E('div','card'),{onclick:()=>edN(v.row)}),r=E('div','row');r.append(E('strong','',v.date||'Без даты'),E('span','',v.expense+' ₽'));c.append(r);if(v.note)c.append(E('div','m',v.note));return c}):[E('div','m','Закупок нет')]));
 }
-async function load(){
-  $('v-v').replaceChildren(E('div','m','Загрузка...'));
+async function load(force){
+  const rb=$('rb');if(rb)rb.textContent='...';
+  if(!S.v.length&&!S.d.length)$('v-v').replaceChildren(E('div','m','Загрузка...'));
   try{
-    const d=await(await fetch(U+'?action=all&t='+Date.now())).json();
-    if(!d.ok)return $('v-v').replaceChildren(E('div','m',d.error||'Ошибка'));
-    S.v=d.visits||[];S.d=d.dates||[];S.c=d.clients||[];S.x=d.cancels||[];
-    $('dl').replaceChildren(...S.c.map(c=>Object.assign(E('option'),{value:c.text||''})));
-    fP();draw();
-  }catch(e){$('v-v').replaceChildren(E('div','m','Ошибка: '+e.message))}
+    const d=await(await fetch(U+'?action=all'+(force?'&fresh=1':'')+'&t='+Date.now())).json();
+    if(!d.ok){if(!S.v.length)$('v-v').replaceChildren(E('div','m',d.error||'Ошибка'));return}
+    applyData(d);
+  }catch(e){if(!S.v.length)$('v-v').replaceChildren(E('div','m','Ошибка: '+e.message))}finally{if(rb)rb.textContent='Обновить'}
 }
+try{const raw=localStorage.getItem(CKEY);if(raw)applyData(JSON.parse(raw))}catch(_){}
 setInterval(()=>{if($('v-v').style.display!=='none'&&S.v.length)draw()},60000);
 load();
 </script></body></html>
