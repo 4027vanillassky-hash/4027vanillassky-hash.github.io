@@ -5,36 +5,49 @@
 <link rel="apple-touch-icon" href="icon.jpg">
 <title>Запись клиентов</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:-apple-system,sans-serif;background:#f6f5f3;color:#1f1f1f;padding:12px 12px 84px}
-h1{font-size:20px;margin:4px 0 10px;display:flex;justify-content:space-between;align-items:center}input,textarea,select,button{font:inherit}
-.f{width:100%;padding:10px 12px;border:1px solid #e6e1dc;border-radius:10px;margin-bottom:8px;background:#fff}
+:root{--bg:#f6f3ef;--card:#ffffff;--ink:#231f1d;--mut:#857d77;--acc:#2c2623;--soft:#ede7e0;--rose:#b86b52;--rose-bg:#f7ebe6;--line:#ebe5de;--sh:0 4px 16px rgba(35,31,29,.045)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0 auto;max-width:560px;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif;background:var(--bg);color:var(--ink);padding:16px 14px 96px;line-height:1.4}
+h1{font-size:22px;font-weight:700;letter-spacing:-.02em;margin:2px 0 14px;display:flex;justify-content:space-between;align-items:center}
+#rb{padding:8px 14px;border:1px solid var(--line);border-radius:99px;background:var(--card);color:var(--ink);font-size:13px;font-weight:600;box-shadow:var(--sh);cursor:pointer}
+#rb:active{transform:scale(.97)}
+input,textarea,select,button{font:inherit;outline:none}
+.f{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:14px;margin-bottom:10px;background:var(--card);color:var(--ink);transition:border-color .15s,box-shadow .15s}
+.f:focus{border-color:var(--rose);box-shadow:0 0 0 3px rgba(184,107,82,.12)}
+#q{border-radius:16px;padding:12px 16px;border-color:transparent;box-shadow:var(--sh);margin-bottom:12px}
 .row{display:flex;gap:8px;justify-content:space-between;align-items:center}
-.dh{display:inline-block;margin:10px 0 6px;padding:4px 10px;border-radius:10px;background:#e9e2dc;color:#3d3530;font-size:13px;font-weight:700}
-.card{background:#fff;border:1px solid #e6e1dc;border-radius:14px;padding:12px;margin-bottom:8px;cursor:pointer}
-.card.off{background:#fff6e5;border:1.5px solid #e0a63b;color:#7a5200}
-.card.done{background:#eceae7;border-color:#d5d1cc;color:#6f6b66}
-.card.emp{background:#faf9f7;border:1px dashed #d8d2cc;color:#8a847e}
-.m{color:#6f6b66;font-size:13px;margin-top:2px}.b{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:700;background:#f3ecee;color:#b84a62;margin-left:4px}
-.bar{display:flex;gap:6px;margin-bottom:8px}.bar button{flex:1;padding:8px 4px;border:1px solid #e6e1dc;border-radius:10px;background:#fff;color:#6f6b66;font-size:12px;font-weight:600}
-.bar button.on,.btn{background:#b84a62;color:#fff;border-color:#b84a62}.btn{width:100%;padding:12px;border:0;border-radius:12px;font-weight:700}
-.calb{border:1px solid #e6e1dc;border-radius:12px;padding:10px;margin-bottom:8px;background:#faf8f6}
-.cg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;margin:6px 0 8px}
-.cw{font-size:11px;color:#6f6b66;font-weight:600;padding-bottom:2px}
-.cd{position:relative;border:1px solid #e6e1dc;border-radius:9px;background:#fff;padding:6px 0 11px;font-size:13px;font-weight:600;color:#1f1f1f;cursor:pointer}
-.cd.off{background:#fff6e5;border:1.5px solid #e0a63b;color:#7a5200;opacity:1}
-.cd.sel{background:#b84a62;color:#fff;border-color:#b84a62}.cd.dim{opacity:.42}
-.cd.free::after{content:'';position:absolute;left:50%;bottom:3px;width:5px;height:5px;border-radius:50%;transform:translateX(-50%);background:#2e9d5b}
+.dh{display:inline-flex;align-items:center;margin:14px 0 8px;padding:5px 12px;border-radius:99px;background:var(--soft);color:#5c534d;font-size:12px;font-weight:700;letter-spacing:.02em}
+.card{background:var(--card);border:1px solid rgba(235,229,222,.7);border-radius:18px;padding:14px 16px;margin-bottom:10px;box-shadow:var(--sh);cursor:pointer;transition:transform .12s}
+.card:active{transform:scale(.99)}
+.card.off{background:#fdf6e7;border:1px solid #edd49a;color:#7a5308;box-shadow:none}
+.card.done{background:#efece8;border-color:transparent;color:var(--mut);box-shadow:none}
+.card.emp{background:transparent;border:1.5px dashed #d8d0c7;color:var(--mut);box-shadow:none}
+.m{color:var(--mut);font-size:13px;margin-top:3px}
+.b{display:inline-block;padding:3px 9px;border-radius:99px;font-size:11px;font-weight:700;background:var(--rose-bg);color:var(--rose);margin-left:5px}
+.bar{display:flex;gap:5px;margin-bottom:12px;padding:4px;background:var(--soft);border-radius:14px}
+.bar button{flex:1;padding:8px 6px;border:0;border-radius:10px;background:transparent;color:var(--mut);font-size:13px;font-weight:600;cursor:pointer;transition:all .15s}
+.bar button.on{background:var(--card);color:var(--ink);box-shadow:0 2px 8px rgba(35,31,29,.08)}
+.btn{width:100%;padding:14px;border:0;border-radius:14px;background:var(--acc);color:#fff;font-size:15px;font-weight:600;letter-spacing:-.01em;cursor:pointer;box-shadow:0 6px 18px rgba(44,38,35,.18)}
+.btn:active{transform:scale(.99)}
+.calb{border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:10px;background:#faf8f5}
+.cg{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center;margin:8px 0 10px}
+.cw{font-size:11px;color:var(--mut);font-weight:600;padding-bottom:2px}
+.cd{position:relative;border:1px solid var(--line);border-radius:11px;background:var(--card);padding:7px 0 12px;font-size:13px;font-weight:600;color:var(--ink);cursor:pointer}
+.cd.off{background:#fdf6e7;border-color:#edd49a;color:#7a5308;opacity:1}
+.cd.sel{background:var(--acc);color:#fff;border-color:var(--acc)}.cd.dim{opacity:.4}
+.cd.free::after{content:'';position:absolute;left:50%;bottom:4px;width:5px;height:5px;border-radius:50%;transform:translateX(-50%);background:#3b9c68}
 .cd.sel.free::after{background:#fff}
-.sl{display:flex;justify-content:space-between;align-items:center;width:100%;padding:8px 10px;border:1px solid #e6e1dc;border-radius:9px;background:#fff;margin-bottom:4px;font-size:13px;text-align:left;cursor:pointer}
-.sl.ok{border-color:#b7dfc6;background:#f2fbf5;color:#1e6b3d;font-weight:600}.sl.no{background:#f5f2ef;color:#1f1f1f}
-.tabs{position:fixed;left:0;right:0;bottom:0;display:flex;gap:4px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #e6e1dc}
-.tabs button{flex:1;padding:10px 4px;border:0;border-radius:10px;background:transparent;color:#6f6b66;font-size:13px;font-weight:600}.tabs button.active{background:#f8e8ec;color:#b84a62}
+.sl{display:flex;justify-content:space-between;align-items:center;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);margin-bottom:6px;font-size:13px;text-align:left;cursor:pointer}
+.sl.ok{border-color:#c6e5d4;background:#f3fbf6;color:#216e45;font-weight:600}.sl.no{background:var(--soft);border-color:transparent;color:var(--ink)}
+.tabs{position:fixed;left:50%;transform:translateX(-50%);width:100%;max-width:560px;bottom:0;display:flex;gap:4px;padding:8px 10px calc(10px + env(safe-area-inset-bottom));background:rgba(255,255,255,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line)}
+.tabs button{flex:1;padding:10px 4px;border:0;border-radius:12px;background:transparent;color:var(--mut);font-size:12px;font-weight:600;cursor:pointer;transition:all .15s}
+.tabs button.active{background:var(--acc);color:#fff}
 </style></head><body>
 <h1><span>Журнал записей</span><button id="rb" type="button" onclick="load(1)">Обновить</button></h1>
-<input id="q" class="f" type="search" placeholder="Поиск: имя, дата, гель/акригель, закупка..." oninput="draw()">
+<input id="q" class="f" type="search" placeholder="Поиск: имя, дата, покрытие, закупка..." oninput="draw()">
 <div id="mb" class="bar">
 <button id="m-up" type="button" class="on" onclick="sM('up')">Ближайшие</button>
-<button id="m-pa" type="button" class="on" onclick="sM('pa')">Прошлые</button>
+<button id="m-pa" type="button" onclick="sM('pa')">Прошлые</button>
 <button id="m-al" type="button" onclick="sM('al')">Все</button>
 </div>
 <div id="v-v"></div><div id="v-c" style="display:none"></div><div id="v-k" style="display:none"></div>
@@ -44,7 +57,7 @@ h1{font-size:20px;margin:4px 0 10px;display:flex;justify-content:space-between;a
 <input id="nn" class="f" placeholder="Что купили / заметка">
 <div class="row"><button class="btn" type="button" onclick="svN()">Сохранить расход</button><button id="nc" class="f" type="button" style="display:none;width:auto;margin:0" onclick="rsN()">Отмена</button></div>
 </div>
-<div class="bar"><button id="p-m" type="button" class="on" onclick="sP('m')">Месяц</button><button id="p-y" type="button" onclick="sP('y')">Год</button><button id="p-a" type="button" onclick="sP('a')">Всё</button></div>
+<div class="bar"><button id="p-m" type="button" class="on" onclick="sP('m')">Месяц</button><button id="p-y" type="button" class="on" onclick="sP('y')">Год</button><button id="p-a" type="button" onclick="sP('a')">Всё</button></div>
 <select id="pv" class="f" onchange="draw()"></select><div id="nl"></div>
 </div>
 <div id="v-f" style="display:none"><div class="card"><input id="fr" type="hidden">
@@ -61,6 +74,7 @@ h1{font-size:20px;margin:4px 0 10px;display:flex;justify-content:space-between;a
 <button id="t-c" type="button" onclick="tb('c')">Клиентки</button>
 <button id="t-n" type="button" onclick="tb('n')">Закупки</button>
 </div>
+
 <script>
 const U=['https:','',['script','google','com'].join('.'),'macros','s','AKfycbx5mazWrIVR7kwvanLN_K32qwvIbglH9OtwVBmx9fyPL6XxcE_TlBaPj7BSrKrRTkjL','exec'].join('/');
 const _fetch=window.fetch.bind(window),CKEY='nails_cache_v1';
